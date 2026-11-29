@@ -76,13 +76,23 @@
 
   /* ---------- cursor spotlight on cards ---------- */
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    $$(".case, .feature, .stat").forEach(function (card) {
+    $$(".case, .feature, .stat, .col, .awards li, .ab-life li, .ab-path__card").forEach(function (card) {
       card.addEventListener("pointermove", function (e) {
         var r = card.getBoundingClientRect();
         card.style.setProperty("--mx", (e.clientX - r.left) + "px");
         card.style.setProperty("--my", (e.clientY - r.top) + "px");
       });
     });
+  }
+
+  /* ---------- about path: accent line fills as you scroll ---------- */
+  var path = document.querySelector(".ab-path");
+  if (path && !reduced) {
+    var tick = function () {
+      var r = path.getBoundingClientRect(), mid = innerHeight * 0.6;
+      path.style.setProperty("--p", Math.max(0, Math.min(1, (mid - r.top) / r.height)).toFixed(3));
+    };
+    addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
   }
 
   var yr = document.getElementById("yr");
