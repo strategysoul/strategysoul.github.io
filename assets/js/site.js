@@ -76,7 +76,7 @@
 
   /* ---------- cursor spotlight on cards ---------- */
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    $$(".case, .feature, .stat, .col, .awards li, .ab-life li, .ab-path__card").forEach(function (card) {
+    $$(".case, .feature, .stat, .ab-bento li, .ab-path__card").forEach(function (card) {
       card.addEventListener("pointermove", function (e) {
         var r = card.getBoundingClientRect();
         card.style.setProperty("--mx", (e.clientX - r.left) + "px");
@@ -85,14 +85,76 @@
     });
   }
 
-  /* ---------- about path: accent line fills as you scroll ---------- */
-  var path = document.querySelector(".ab-path");
-  if (path && !reduced) {
+  /* ---------- about page ---------- */
+  // path: line fill + glowing tip follow scroll
+  var path = document.querySelector(".ab-pathwrap");
+  // intro: split words so they can light up one by one
+  var intro = document.querySelector(".ab-intro__text"), words = [];
+  if (intro) {
+    (function split(node) {
+      [].slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            var sp = document.createElement("span"); sp.className = "wd"; sp.textContent = part;
+            frag.appendChild(sp); words.push(sp);
+          });
+          n.parentNode.replaceChild(frag, n);
+        } else if (n.nodeType === 1) split(n);
+      });
+    })(intro);
+    if (reduced) words.forEach(function (w) { w.classList.add("lit"); });
+  }
+  if (!reduced && (path || words.length)) {
     var tick = function () {
-      var r = path.getBoundingClientRect(), mid = innerHeight * 0.6;
-      path.style.setProperty("--p", Math.max(0, Math.min(1, (mid - r.top) / r.height)).toFixed(3));
+      if (path) {
+        var r = path.getBoundingClientRect();
+        path.style.setProperty("--p", Math.max(0, Math.min(1, (innerHeight * 0.6 - r.top) / r.height)).toFixed(3));
+      }
+      if (words.length) {
+        var ir = intro.getBoundingClientRect();
+        var t = Math.max(0, Math.min(1, (innerHeight * 0.85 - ir.top) / (ir.height + innerHeight * 0.35)));
+        var n = Math.round(t * words.length);
+        words.forEach(function (w, i) { w.classList.toggle("lit", i < n); });
+      }
     };
     addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); tick();
+  }
+
+  // portrait: 3D tilt + moving shine
+  var pf = document.querySelector(".ab-portrait"), pt = pf && pf.querySelector(".ab-portrait__tilt");
+  if (pt && !reduced && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    pf.addEventListener("pointermove", function (e) {
+      var r = pt.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      pt.style.setProperty("--ry", ((x - 0.5) * 16).toFixed(2) + "deg");
+      pt.style.setProperty("--rx", ((0.5 - y) * 12).toFixed(2) + "deg");
+      pt.style.setProperty("--sx", (x * 100).toFixed(1) + "%");
+      pt.style.setProperty("--sy", (y * 100).toFixed(1) + "%");
+    });
+    pf.addEventListener("pointerleave", function () { pt.style.setProperty("--rx", "0deg"); pt.style.setProperty("--ry", "0deg"); });
+  }
+
+  // orbit: the hovered/focused/tapped node explains itself in the centre
+  var orbit = document.querySelector(".ab-orbit");
+  if (orbit) {
+    var c = orbit.querySelector(".ab-orbit__center"), dflt = c.innerHTML, nodes = $$(".ab-orbit__ring li", orbit);
+    var pick = function (li) {
+      nodes.forEach(function (o) { o.classList.toggle("is-on", o === li); });
+      if (!li) { c.innerHTML = dflt; return; }
+      c.innerHTML = "";
+      var b = document.createElement("b"); b.textContent = li.querySelector(".ab-node b").textContent;
+      var s = document.createElement("span"); s.textContent = li.querySelector(".visually-hidden").textContent;
+      c.appendChild(b); c.appendChild(s);
+    };
+    nodes.forEach(function (li) {
+      li.addEventListener("pointerenter", function () { pick(li); });
+      li.addEventListener("focus", function () { pick(li); });
+      li.addEventListener("click", function () { pick(li); });
+    });
+    orbit.addEventListener("pointerleave", function () { if (!orbit.contains(document.activeElement)) pick(null); });
+    orbit.addEventListener("focusout", function (e) { if (!orbit.contains(e.relatedTarget)) pick(null); });
   }
 
   var yr = document.getElementById("yr");
