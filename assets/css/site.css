@@ -457,18 +457,18 @@ p{margin:0}
 .ab-facts svg{width:16px;height:16px;color:var(--accent)}
 
 .ab-portrait{position:relative;margin:0;justify-self:end;width:100%;max-width:380px;perspective:1100px}
-.ab-portrait__tilt{position:relative;border-radius:28px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(2deg);
+.ab-portrait__tilt{position:relative;border-radius:50%;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
   transition:transform .5s var(--ease);transform-style:preserve-3d;box-shadow:0 40px 80px -30px color-mix(in srgb,var(--accent) 55%,transparent)}
-.ab-portrait__tilt img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:28px;border:6px solid var(--surface)}
-.ab-portrait__shine{position:absolute;inset:0;border-radius:28px;pointer-events:none;opacity:0;transition:opacity .4s;
+.ab-portrait__tilt img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:50%;border:6px solid var(--surface)}
+.ab-portrait__shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s;
   background:radial-gradient(400px circle at var(--sx,50%) var(--sy,50%),rgba(255,255,255,.35),transparent 50%);mix-blend-mode:soft-light}
 .ab-portrait:hover .ab-portrait__shine{opacity:1}
 .ab-portrait:hover .ab-portrait__tilt{transition:transform .12s linear}
 .ab-float{position:absolute;z-index:2;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line);border-radius:999px;
   padding:10px 14px;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:13px;color:var(--ink-2);white-space:nowrap}
 .ab-float b{font-weight:600;color:var(--ink)}
-.ab-float--a{left:-36px;bottom:44px}
-.ab-float--b{right:-24px;top:36px}
+.ab-float--a{left:-36px;bottom:12%}
+.ab-float--b{right:-24px;top:10%}
 @media (max-width:860px){
   .ab-hero__grid{grid-template-columns:1fr}
   .ab-portrait{justify-self:center;max-width:300px}
